@@ -1,6 +1,13 @@
 import type { Tables } from "@/integrations/supabase/types";
 import { supabase } from "@/integrations/supabase/client";
-import { allRows, activitiesQuery, datasetsQuery, expensesQuery, must, portfolioQuery } from "./data";
+import {
+  allRows,
+  activitiesQuery,
+  datasetsQuery,
+  expensesQuery,
+  must,
+  portfolioQuery,
+} from "./data";
 import { columnsOf, type Row } from "./files";
 import { day, label, money, month, num, slug } from "./format";
 import { achievement, averageAchievement, budgetUsed, trend } from "./metrics";
@@ -29,7 +36,10 @@ const safe = (v: Value) => (typeof v === "string" && /^[=+\-@\t\r]/.test(v) ? `'
 
 async function saveCsv(sheet: Sheet, filename: string) {
   const Papa = (await import("papaparse")).default;
-  const csv = Papa.unparse({ fields: sheet.head.map(safe), data: sheet.rows.map((r) => r.map(safe)) });
+  const csv = Papa.unparse({
+    fields: sheet.head.map((h) => String(safe(h))),
+    data: sheet.rows.map((r) => r.map(safe)),
+  });
   download(new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }), `${filename}.csv`);
 }
 
@@ -38,7 +48,12 @@ async function saveExcel(sheets: Sheet[], filename: string) {
   const book = new ExcelJS.Workbook();
   const used = new Set<string>();
   for (const s of sheets) {
-    const base = s.name.replace(/[\\/*?:[\]]/g, " ").replace(/^'|'$/g, "").trim().slice(0, 27) || "Sheet";
+    const base =
+      s.name
+        .replace(/[\\/*?:[\]]/g, " ")
+        .replace(/^'|'$/g, "")
+        .trim()
+        .slice(0, 27) || "Sheet";
     let name = base;
     for (let n = 2; used.has(name.toLowerCase()); n++) name = `${base} ${n}`;
     used.add(name.toLowerCase());
@@ -51,7 +66,10 @@ async function saveExcel(sheets: Sheet[], filename: string) {
       c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF14285A" } };
     });
     s.head.forEach((h, i) => {
-      const longest = Math.max(h.length, ...s.rows.slice(0, 200).map((r) => String(r[i] ?? "").length));
+      const longest = Math.max(
+        h.length,
+        ...s.rows.slice(0, 200).map((r) => String(r[i] ?? "").length),
+      );
       const col = ws.getColumn(i + 1);
       col.width = Math.min(70, longest + 3);
       if (longest > 70) col.alignment = { wrapText: true, vertical: "top" };
@@ -59,7 +77,9 @@ async function saveExcel(sheets: Sheet[], filename: string) {
   }
   const buffer = await book.xlsx.writeBuffer();
   download(
-    new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }),
+    new Blob([buffer], {
+      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    }),
     `${filename}.xlsx`,
   );
 }
@@ -135,7 +155,14 @@ export async function exportProject(orgId: string, projectId: string, format: "x
       {
         name: "Activities",
         head: ["Activity", "Responsible", "Due date", "Status", "Progress %", "Notes"],
-        rows: activities.map((a) => [a.title, a.responsible, a.due_date, label(a.status), a.progress, a.notes]),
+        rows: activities.map((a) => [
+          a.title,
+          a.responsible,
+          a.due_date,
+          label(a.status),
+          a.progress,
+          a.notes,
+        ]),
       },
       {
         name: "Spending",
@@ -167,7 +194,13 @@ export async function exportReportData(report: Tables<"reports">, format: "xlsx"
       {
         name: "Activities",
         head: ["Activity", "Responsible", "Due date", "Status", "Progress %"],
-        rows: stats.activities.map((a) => [a.title, a.responsible, a.due_date, label(a.status), a.progress]),
+        rows: stats.activities.map((a) => [
+          a.title,
+          a.responsible,
+          a.due_date,
+          label(a.status),
+          a.progress,
+        ]),
       },
       {
         name: "Spending by month",
@@ -227,7 +260,14 @@ export async function exportPdf(report: Tables<"reports">, brand: Branding): Pro
   const main = rgb(brand.color);
   const ink: [number, number, number] = [32, 40, 66];
   const grey: [number, number, number] = [96, 106, 130];
-  const palette: [number, number, number][] = [main, [56, 125, 201], [43, 145, 148], [143, 190, 226], [205, 150, 52], [120, 128, 150]];
+  const palette: [number, number, number][] = [
+    main,
+    [56, 125, 201],
+    [43, 145, 148],
+    [143, 190, 226],
+    [205, 150, 52],
+    [120, 128, 150],
+  ];
   let y = 20;
   const room = (h: number) => {
     if (y + h > BOTTOM) {
@@ -236,7 +276,10 @@ export async function exportPdf(report: Tables<"reports">, brand: Branding): Pro
     }
   };
   const write = (s: string, size: number, color = ink, bold = false, x = L, width = W) => {
-    doc.setFont("helvetica", bold ? "bold" : "normal").setFontSize(size).setTextColor(...color);
+    doc
+      .setFont("helvetica", bold ? "bold" : "normal")
+      .setFontSize(size)
+      .setTextColor(...color);
     const step = size * 0.5;
     for (const line of doc.splitTextToSize(latin(s), width) as string[]) {
       room(step);
@@ -256,8 +299,19 @@ export async function exportPdf(report: Tables<"reports">, brand: Branding): Pro
       head: [head.map(latin)],
       body: body.map((r) => r.map(latin)),
       theme: "plain",
-      styles: { fontSize: 8.5, cellPadding: 2, textColor: ink, lineColor: [215, 221, 233], lineWidth: { bottom: 0.2 } },
-      headStyles: { textColor: main, fontStyle: "bold", lineWidth: { bottom: 0.5 }, lineColor: main },
+      styles: {
+        fontSize: 8.5,
+        cellPadding: 2,
+        textColor: ink,
+        lineColor: [215, 221, 233],
+        lineWidth: { bottom: 0.2 },
+      },
+      headStyles: {
+        textColor: main,
+        fontStyle: "bold",
+        lineWidth: { bottom: 0.5 },
+        lineColor: main,
+      },
       rowPageBreak: "avoid",
     });
     tableEnd();
@@ -289,12 +343,25 @@ export async function exportPdf(report: Tables<"reports">, brand: Branding): Pro
   y += 5;
   write(report.title, 20, ink, true);
   y += 1;
-  if (report.is_demo) write("Demo content: template text filled with project data, not written by AI.", 9, [150, 90, 20], true);
+  if (report.is_demo)
+    write(
+      "Demo content: template text filled with project data, not written by AI.",
+      9,
+      [150, 90, 20],
+      true,
+    );
   if (p.is_sample) write("Based on a sample project with example data.", 9, [150, 90, 20], true);
   y += 3;
   table(
     ["Donor", "Location", "Project period", "Report date"],
-    [[p.donor || "Not recorded", p.location || "Not recorded", `${day(p.start_date)} to ${day(p.end_date)}`, day(stats.generated_at)]],
+    [
+      [
+        p.donor || "Not recorded",
+        p.location || "Not recorded",
+        `${day(p.start_date)} to ${day(p.end_date)}`,
+        day(stats.generated_at),
+      ],
+    ],
   );
   const score = averageAchievement(stats.indicators);
   const tiles: [string, string][] = [
@@ -307,9 +374,19 @@ export async function exportPdf(report: Tables<"reports">, brand: Branding): Pro
   const tileY = y;
   tiles.forEach(([v, t], i) => {
     const x = L + (i * W) / 4;
-    doc.setDrawColor(...main).setLineWidth(0.6).line(x, tileY - 3, x + W / 4 - 4, tileY - 3);
-    doc.setFont("helvetica", "bold").setFontSize(15).setTextColor(...main).text(latin(v), x, tileY + 4);
-    doc.setFont("helvetica", "normal").setFontSize(7.5).setTextColor(...grey);
+    doc
+      .setDrawColor(...main)
+      .setLineWidth(0.6)
+      .line(x, tileY - 3, x + W / 4 - 4, tileY - 3);
+    doc
+      .setFont("helvetica", "bold")
+      .setFontSize(15)
+      .setTextColor(...main)
+      .text(latin(v), x, tileY + 4);
+    doc
+      .setFont("helvetica", "normal")
+      .setFontSize(7.5)
+      .setTextColor(...grey);
     doc.text(doc.splitTextToSize(latin(t), W / 4 - 4) as string[], x, tileY + 9);
   });
   y += 22;
@@ -321,35 +398,52 @@ export async function exportPdf(report: Tables<"reports">, brand: Branding): Pro
     caption("Indicator achievement, % of target");
     for (const i of items) {
       const v = i.achievement ?? 0;
-      doc.setFont("helvetica", "normal").setFontSize(8.5).setTextColor(...ink);
+      doc
+        .setFont("helvetica", "normal")
+        .setFontSize(8.5)
+        .setTextColor(...ink);
       doc.text((doc.splitTextToSize(latin(i.name), 62) as string[])[0] ?? "", L, y + 3.6);
       doc.setFillColor(232, 236, 245).rect(L + 66, y, 92, 5, "F");
-      doc.setFillColor(...main).rect(L + 66, y, Math.max(0.4, (92 * Math.min(100, v)) / 100), 5, "F");
+      doc
+        .setFillColor(...main)
+        .rect(L + 66, y, Math.max(0.4, (92 * Math.min(100, v)) / 100), 5, "F");
       doc.text(`${v}%`, L + 161, y + 3.8);
       y += 8;
     }
     y += 5;
   };
-  const line = (title: string, points: { label: string; value: number }[], fmt: (n: number) => string) => {
+  const line = (
+    title: string,
+    points: { label: string; value: number }[],
+    fmt: (n: number) => string,
+  ) => {
     if (points.length < 2) return;
     room(58);
     caption(title);
     const [x0, y0, w, h] = [L + 20, y, W - 24, 38];
     const top = Math.max(...points.map((q) => q.value), 1);
-    doc.setFontSize(7.5).setFont("helvetica", "normal").setTextColor(...grey).setLineWidth(0.2);
+    doc
+      .setFontSize(7.5)
+      .setFont("helvetica", "normal")
+      .setTextColor(...grey)
+      .setLineWidth(0.2);
     for (let g = 0; g <= 2; g++) {
       const gy = y0 + h - (h * g) / 2;
       doc.setDrawColor(215, 221, 233).line(x0, gy, x0 + w, gy);
       doc.text(latin(fmt((top * g) / 2)), x0 - 2, gy + 1, { align: "right" });
     }
-    const at = (i: number, v: number): [number, number] => [x0 + (w * i) / (points.length - 1), y0 + h - (h * v) / top];
+    const at = (i: number, v: number): [number, number] => [
+      x0 + (w * i) / (points.length - 1),
+      y0 + h - (h * v) / top,
+    ];
     doc.setDrawColor(...main).setLineWidth(0.7);
     points.forEach((q, i) => {
       const [x, yy] = at(i, q.value);
       const prev = points[i - 1];
       if (prev) doc.line(...at(i - 1, prev.value), x, yy);
       doc.setFillColor(...main).circle(x, yy, 0.8, "F");
-      if (i % Math.ceil(points.length / 9) === 0) doc.text(latin(q.label), x, y0 + h + 5, { align: "center" });
+      if (i % Math.ceil(points.length / 9) === 0)
+        doc.text(latin(q.label), x, y0 + h + 5, { align: "center" });
     });
     y += h + 13;
   };
@@ -357,7 +451,13 @@ export async function exportPdf(report: Tables<"reports">, brand: Branding): Pro
     const all = stats.spend_by_category;
     const total = all.reduce((a, c) => a + c.amount, 0);
     if (!total) return;
-    const items = all.length > 6 ? [...all.slice(0, 5), { label: "Other", amount: all.slice(5).reduce((a, c) => a + c.amount, 0) }] : all;
+    const items =
+      all.length > 6
+        ? [
+            ...all.slice(0, 5),
+            { label: "Other", amount: all.slice(5).reduce((a, c) => a + c.amount, 0) },
+          ]
+        : all;
     room(52);
     caption("Spending by category");
     const [cx, cy, r] = [L + 22, y + 20, 19];
@@ -374,11 +474,24 @@ export async function exportPdf(report: Tables<"reports">, brand: Branding): Pro
         const b = k === 0 ? [cx, cy] : path[k - 1]!;
         return [q[0] - b[0]!, q[1] - b[1]!];
       });
-      doc.setFillColor(...palette[i % palette.length]!).setDrawColor(255, 255, 255).setLineWidth(0.4).lines(moves, cx, cy, [1, 1], "FD", true);
+      doc
+        .setFillColor(...palette[i % palette.length]!)
+        .setDrawColor(255, 255, 255)
+        .setLineWidth(0.4)
+        .lines(moves, cx, cy, [1, 1], "FD", true);
       const ly = y + 6 + i * 6.5;
       doc.rect(L + 54, ly - 3, 3.5, 3.5, "F");
-      doc.setFont("helvetica", "normal").setFontSize(9).setTextColor(...ink);
-      doc.text(latin(`${c.label}: ${money(c.amount, p.currency)} (${Math.round((c.amount / total) * 100)}%)`), L + 60, ly);
+      doc
+        .setFont("helvetica", "normal")
+        .setFontSize(9)
+        .setTextColor(...ink);
+      doc.text(
+        latin(
+          `${c.label}: ${money(c.amount, p.currency)} (${Math.round((c.amount / total) * 100)}%)`,
+        ),
+        L + 60,
+        ly,
+      );
       a = end;
     });
     y += 48;
@@ -421,10 +534,19 @@ export async function exportPdf(report: Tables<"reports">, brand: Branding): Pro
       bars();
     }
     if (s.key === "analysis") {
-      line("Spending by month", stats.spend_by_month.map((m) => ({ label: month(m.month), value: m.amount })), (n) => money(n, p.currency, true));
+      line(
+        "Spending by month",
+        stats.spend_by_month.map((m) => ({ label: month(m.month), value: m.amount })),
+        (n) => money(n, p.currency, true),
+      );
       pie();
       const best = [...stats.indicators].sort((a, b) => b.readings.length - a.readings.length)[0];
-      if (best) line(`Trend: ${best.name}`, trend(best).map((r) => ({ label: day(r.date).replace(/ \d{4}$/, ""), value: r.value })), (n) => num(n, 0));
+      if (best)
+        line(
+          `Trend: ${best.name}`,
+          trend(best).map((r) => ({ label: day(r.date).replace(/ \d{4}$/, ""), value: r.value })),
+          (n) => num(n, 0),
+        );
       for (const d of stats.datasets) {
         const cols = d.columns.filter((c) => c.type === "number" && !Array.isArray(c.summary));
         if (!cols.length) continue;
@@ -434,7 +556,10 @@ export async function exportPdf(report: Tables<"reports">, brand: Branding): Pro
           ["Field", "Mean", "Median", "Min", "Max", "Std. dev."],
           cols.map((c) => {
             const v = c.summary as Record<string, number | null>;
-            return [c.name, ...["mean", "median", "min", "max", "std_dev"].map((k) => num(v[k], 2))];
+            return [
+              c.name,
+              ...["mean", "median", "min", "max", "std_dev"].map((k) => num(v[k], 2)),
+            ];
           }),
         );
       }
@@ -443,8 +568,15 @@ export async function exportPdf(report: Tables<"reports">, brand: Branding): Pro
   const pages = doc.getNumberOfPages();
   for (let i = 1; i <= pages; i++) {
     doc.setPage(i);
-    doc.setFont("helvetica", "normal").setFontSize(8).setTextColor(...grey);
-    doc.text(latin(`${report.is_demo ? "Demo content. " : ""}${brand.footer || stats.organization}`), L, 288);
+    doc
+      .setFont("helvetica", "normal")
+      .setFontSize(8)
+      .setTextColor(...grey);
+    doc.text(
+      latin(`${report.is_demo ? "Demo content. " : ""}${brand.footer || stats.organization}`),
+      L,
+      288,
+    );
     doc.text(`Page ${i} of ${pages}`, L + W, 288, { align: "right" });
   }
   download(doc.output("blob"), `${slug(report.title)}.pdf`);

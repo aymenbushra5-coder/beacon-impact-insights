@@ -91,5 +91,6 @@ export interface ReportStats {
   datasets: DatasetStats[];
 }
 
-export const readSections = (v: Json): Section[] => (Array.isArray(v) ? v : []) as unknown as Section[];
+export const readSections = (v: Json): Section[] =>
+  (Array.isArray(v) ? v : []) as unknown as Section[];
 export const readStats = (v: Json) => v as unknown as ReportStats;

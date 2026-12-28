@@ -17,7 +17,9 @@ export function demoSections(s: ReportStats): Record<SectionKey, string> {
     background: `${p.description || "No project description has been recorded."}\n\nThe project runs from ${day(p.start_date)} to ${day(p.end_date)}${p.location ? ` in ${p.location}` : ""}.${p.donor ? ` It is funded by ${p.donor}.` : ""}`,
     objectives: list(p.objectives, "No objectives have been recorded."),
     activities: list(
-      s.activities.map((a) => `${a.title}: ${label(a.status).toLowerCase()}, ${a.progress}% complete`),
+      s.activities.map(
+        (a) => `${a.title}: ${label(a.status).toLowerCase()}, ${a.progress}% complete`,
+      ),
       "No activities have been recorded.",
     ),
     results: list(
@@ -29,12 +31,16 @@ export function demoSections(s: ReportStats): Record<SectionKey, string> {
     ),
     challenges: p.challenges || "No challenges have been recorded.",
     analysis: `At the time of this report, ${timeElapsed(p, new Date(s.generated_at))}% of the project period had passed, compared with ${p.progress}% activity progress and ${used}% of the budget spent.\n\n${list(
-      s.datasets.map((d) => `${d.dataset}: ${num(d.rows)} records across ${d.columns.length} fields`),
+      s.datasets.map(
+        (d) => `${d.dataset}: ${num(d.rows)} records across ${d.columns.length} fields`,
+      ),
       "No datasets are attached to this project.",
     )}`,
     recommendations: list(
       [
-        ...behind.map((i) => `Review the plan for "${i.name}", now at ${i.achievement}% of target.`),
+        ...behind.map(
+          (i) => `Review the plan for "${i.name}", now at ${i.achievement}% of target.`,
+        ),
         ...late.map((a) => `Agree a new completion date for "${a.title}".`),
         ...(used > 100 ? ["Review spending, which is above the approved budget."] : []),
       ],

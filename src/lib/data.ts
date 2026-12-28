@@ -13,7 +13,10 @@ export function ok(res: { error: { message: string } | null }) {
 
 /** The API returns rows in pages, so keep reading until a page comes back empty. */
 async function all<T>(
-  page: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>,
+  page: (
+    from: number,
+    to: number,
+  ) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>,
 ): Promise<T[]> {
   const out: T[] = [];
   for (;;) {
