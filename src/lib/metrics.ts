@@ -66,3 +66,10 @@ export function trend(i: Pick<Indicator, "aggregation" | "readings">): Reading[]
   let total = 0;
   return i.readings.map((r) => ({ date: r.date, value: (total += r.value) }));
 }
+
+/** Currencies in use, most projects first. Amounts in different currencies are never added up. */
+export function currencies(projects: Pick<Project, "currency">[]): string[] {
+  const count = new Map<string, number>();
+  for (const p of projects) count.set(p.currency, (count.get(p.currency) ?? 0) + 1);
+  return [...count].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([c]) => c);
+}

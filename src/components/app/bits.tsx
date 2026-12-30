@@ -1,3 +1,4 @@
+import { useQueryErrorResetBoundary } from "@tanstack/react-query";
 import { Link, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 import { Lock } from "lucide-react";
 import { useState, type ReactNode } from "react";
@@ -280,10 +281,12 @@ export const Loading = () => (
 
 export function PageError({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
+  const queries = useQueryErrorResetBoundary();
   return (
     <Empty title="This page could not be loaded" text={errorText(error)}>
       <Button
         onClick={() => {
+          queries.reset();
           void router.invalidate();
           reset();
         }}
