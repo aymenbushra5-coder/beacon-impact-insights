@@ -227,6 +227,7 @@ export function ConfirmButton({
   title,
   text,
   confirm = "Delete",
+  tone = "destructive",
   onConfirm,
   children,
   ...button
@@ -234,6 +235,7 @@ export function ConfirmButton({
   title: string;
   text: string;
   confirm?: string;
+  tone?: "destructive" | "default";
   onConfirm: () => Promise<unknown>;
 } & Omit<ButtonProps, "title">) {
   const [open, setOpen] = useState(false);
@@ -252,7 +254,7 @@ export function ConfirmButton({
           <AlertDialogFooter>
             <AlertDialogCancel disabled={busy}>Cancel</AlertDialogCancel>
             <Button
-              variant="destructive"
+              variant={tone}
               disabled={busy}
               onClick={async () => {
                 setBusy(true);

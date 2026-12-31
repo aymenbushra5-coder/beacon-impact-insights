@@ -24,7 +24,13 @@ import { supabase } from "@/integrations/supabase/client";
 import { activitiesQuery, datasetsQuery, expensesQuery, ok, readingsQuery } from "@/lib/data";
 import { columnsOf } from "@/lib/files";
 import { day, label, money, month, num, options } from "@/lib/format";
-import { achievement, budgetUsed, type Indicator, type Portfolio, type Project } from "@/lib/metrics";
+import {
+  achievement,
+  budgetUsed,
+  type Indicator,
+  type Portfolio,
+  type Project,
+} from "@/lib/metrics";
 import { useAct } from "@/lib/workspace";
 import { ConfirmButton, Empty, Meter, Section, Stats, Status } from "./bits";
 import { Lines, Pies } from "./charts";
@@ -611,7 +617,10 @@ export function BudgetTab({ project, portfolio }: { project: Project; portfolio:
             )}
           </>
         ) : (
-          <Empty title="No spending yet" text="Record what was spent to compare it with the budget." />
+          <Empty
+            title="No spending yet"
+            text="Record what was spent to compare it with the budget."
+          />
         )}
       </Section>
     </div>

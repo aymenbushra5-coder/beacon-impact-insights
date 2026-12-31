@@ -84,10 +84,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "ReportFlow" },
-      { name: "description", content: "Project monitoring and donor reports for NGOs, universities and research teams." },
+      {
+        name: "description",
+        content: "Project monitoring and donor reports for NGOs, universities and research teams.",
+      },
       { name: "author", content: "ReportFlow" },
       { property: "og:title", content: "ReportFlow" },
-      { property: "og:description", content: "Project monitoring and donor reports for NGOs, universities and research teams." },
+      {
+        property: "og:description",
+        content: "Project monitoring and donor reports for NGOs, universities and research teams.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

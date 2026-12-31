@@ -139,9 +139,7 @@ function Landing() {
                 water, 66% of the target of 12,000. Eighteen of the planned 24 community water
                 committees had completed their training.
               </p>
-              <p className="mt-2">
-                Water quality testing is delayed and remains 40% complete.
-              </p>
+              <p className="mt-2">Water quality testing is delayed and remains 40% complete.</p>
             </div>
           </div>
         </div>

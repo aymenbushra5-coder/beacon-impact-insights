@@ -57,7 +57,13 @@ export function Bars({
     <ResponsiveContainer width="100%" height={Math.max(130, data.length * 38 + 30)}>
       <BarChart data={data} layout="vertical" margin={{ left: 0, right: 16, top: 4, bottom: 0 }}>
         <CartesianGrid horizontal={false} stroke="var(--border)" />
-        <XAxis type="number" tick={tick} tickFormatter={compact} axisLine={false} tickLine={false} />
+        <XAxis
+          type="number"
+          tick={tick}
+          tickFormatter={compact}
+          axisLine={false}
+          tickLine={false}
+        />
         <YAxis
           type="category"
           dataKey="label"
@@ -67,7 +73,11 @@ export function Bars({
           axisLine={false}
           tickLine={false}
         />
-        <Tooltip {...tip} cursor={{ fill: "var(--muted)" }} formatter={(v) => [fmt(Number(v)), name]} />
+        <Tooltip
+          {...tip}
+          cursor={{ fill: "var(--muted)" }}
+          formatter={(v) => [fmt(Number(v)), name]}
+        />
         <Bar dataKey="value" fill={accent} barSize={16} isAnimationActive={false} />
       </BarChart>
     </ResponsiveContainer>

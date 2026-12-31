@@ -139,7 +139,10 @@ function Projects() {
           </Button>
         </Empty>
       ) : (
-        <Empty title="No projects yet" text="A project holds activities, spending, data and reports.">
+        <Empty
+          title="No projects yet"
+          text="A project holds activities, spending, data and reports."
+        >
           <ProjectDialog trigger={create} />
         </Empty>
       )}

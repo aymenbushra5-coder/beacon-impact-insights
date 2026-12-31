@@ -104,51 +104,48 @@ function UploadButton({ projectId }: { projectId?: string }) {
   const save = (e: FormEvent) => {
     e.preventDefault();
     if (!file || !table) return;
-    void act(
-      async () => {
-        const ext = file.name.toLowerCase().endsWith(".csv") ? "csv" : "xlsx";
-        const path = `${orgId}/${project}/${crypto.randomUUID()}.${ext}`;
-        const bucket = supabase.storage.from("project-files");
-        ok(await bucket.upload(path, file));
-        let id: string | null = null;
-        try {
-          id = must(
-            await supabase
-              .from("datasets")
-              .insert({
+    void act(async () => {
+      const ext = file.name.toLowerCase().endsWith(".csv") ? "csv" : "xlsx";
+      const path = `${orgId}/${project}/${crypto.randomUUID()}.${ext}`;
+      const bucket = supabase.storage.from("project-files");
+      ok(await bucket.upload(path, file));
+      let id: string | null = null;
+      try {
+        id = must(
+          await supabase
+            .from("datasets")
+            .insert({
+              org_id: orgId,
+              project_id: project,
+              name: name.trim(),
+              source: "upload",
+              columns: table.columns as unknown as NonNullable<Json>,
+              file_path: path,
+              file_name: file.name.slice(0, 200),
+            })
+            .select("id")
+            .single(),
+        ).id;
+        for (let at = 0; at < table.rows.length; at += 500)
+          ok(
+            await supabase.from("dataset_rows").insert(
+              table.rows.slice(at, at + 500).map((data, i) => ({
                 org_id: orgId,
-                project_id: project,
-                name: name.trim(),
-                source: "upload",
-                columns: table.columns as unknown as NonNullable<Json>,
-                file_path: path,
-                file_name: file.name.slice(0, 200),
-              })
-              .select("id")
-              .single(),
-          ).id;
-          for (let at = 0; at < table.rows.length; at += 500)
-            ok(
-              await supabase.from("dataset_rows").insert(
-                table.rows.slice(at, at + 500).map((data, i) => ({
-                  org_id: orgId,
-                  dataset_id: id!,
-                  position: at + i,
-                  data,
-                })),
-              ),
-            );
-        } catch (err) {
-          // A half-saved upload would give wrong totals, so undo it.
-          if (id) await supabase.from("datasets").delete().eq("id", id);
-          await bucket.remove([path]);
-          throw err;
-        }
-        setFile(null);
-        await navigate({ to: "/data/$datasetId", params: { datasetId: id } });
-      },
-      `${table.rows.length} rows added.`,
-    );
+                dataset_id: id!,
+                position: at + i,
+                data,
+              })),
+            ),
+          );
+      } catch (err) {
+        // A half-saved upload would give wrong totals, so undo it.
+        if (id) await supabase.from("datasets").delete().eq("id", id);
+        await bucket.remove([path]);
+        throw err;
+      }
+      setFile(null);
+      await navigate({ to: "/data/$datasetId", params: { datasetId: id } });
+    }, `${table.rows.length} rows added.`);
   };
 
   return (
@@ -234,12 +231,7 @@ function UploadButton({ projectId }: { projectId?: string }) {
               </div>
             )}
             <DialogFooter className="gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                disabled={busy}
-                onClick={() => setFile(null)}
-              >
+              <Button type="button" variant="outline" disabled={busy} onClick={() => setFile(null)}>
                 Cancel
               </Button>
               <Button disabled={!table || busy}>{busy ? "Saving…" : "Save dataset"}</Button>

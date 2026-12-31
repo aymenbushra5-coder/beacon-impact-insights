@@ -231,7 +231,10 @@ function Auth() {
                   </div>
                 </>
               )}
-              <form onSubmit={submit} className={mode === "forgot" ? "mt-6 space-y-4" : "space-y-4"}>
+              <form
+                onSubmit={submit}
+                className={mode === "forgot" ? "mt-6 space-y-4" : "space-y-4"}
+              >
                 {mode === "signup" && (
                   <>
                     <div className="space-y-1.5">

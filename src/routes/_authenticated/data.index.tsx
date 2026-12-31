@@ -8,7 +8,10 @@ export const Route = createFileRoute("/_authenticated/data/")({
   errorComponent: PageError,
   component: () => (
     <>
-      <PageHeader title="Data" text="Survey results, registers and records, kept with their project.">
+      <PageHeader
+        title="Data"
+        text="Survey results, registers and records, kept with their project."
+      >
         <AddData />
       </PageHeader>
       <DatasetList />
